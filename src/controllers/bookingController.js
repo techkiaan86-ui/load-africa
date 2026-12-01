@@ -125,7 +125,7 @@ const getCustomerBookingsHistory = async (req, res, next) => {
     }
 
     if (!customer_id) {
-      return res.status(401).json({ success: false, message: 'Customer profile not found for this account.' });
+      return res.status(404).json({ success: false, message: 'Customer profile not found for this account.' });
     }
 
     const { status, search, vehicleType } = req.query;
@@ -416,12 +416,14 @@ const updateBookingStatus = async (req, res, next) => {
     });
 
     // TRIGGER: If status is now ETA_CALCULATION, initiate ETA calc & invoice creation
+    let responseBooking = updated;
     if (finalStatus === 'ETA_CALCULATION') {
       const io = req.app ? req.app.get('io') : null;
       await calculateETAAndPreparePayment(id, [], io);
+      responseBooking = await prisma.booking.findUnique({ where: { id } }) || updated;
     }
 
-    res.status(200).json({ success: true, data: updated });
+    res.status(200).json({ success: true, data: responseBooking });
   } catch (error) {
     res.status(400).json({ success: false, message: error.message });
   }

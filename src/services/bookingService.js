@@ -99,7 +99,26 @@ const createBooking = async (req, res, next) => {
       internalCapacityTons = 15.0;
     }
 
-    const validWeight = weight ? parseFloat(weight) : internalCapacityTons;
+    const safeStr = (val, max = 190) => (val === null || val === undefined ? null : String(val).slice(0, max));
+    const safeDate = (val, fallback) => {
+      if (!val) return fallback;
+      const d = new Date(val);
+      return Number.isNaN(d.getTime()) ? fallback : d;
+    };
+
+    const parsedWeight = weight !== null && weight !== undefined ? parseFloat(weight) : NaN;
+    const validWeight = Number.isFinite(parsedWeight) && parsedWeight > 0 ? parsedWeight : internalCapacityTons;
+    const parsedVolume = volume !== null && volume !== undefined ? parseFloat(volume) : NaN;
+    const validVolume = Number.isFinite(parsedVolume) ? parsedVolume : null;
+    const parsedQty = quantity !== null && quantity !== undefined ? parseInt(quantity, 10) : NaN;
+    const validQty = Number.isFinite(parsedQty) ? parsedQty : null;
+    const validDurationMins = Number.isFinite(durationMins) ? durationMins : null;
+
+    const safePickupAddress = safeStr(pickup_address, 190);
+    const safeDeliveryAddress = safeStr(delivery_address, 190);
+    const safeCargoName = safeStr(cargo_name || 'General Cargo', 190);
+    const safeCargoCategory = safeStr(cargo_category || 'GENERAL', 190);
+    const safeRequestedVehicle = safeStr(requested_vehicle, 190);
 
     const ratesConfig = {
       perKmRate: perKm,
@@ -181,27 +200,27 @@ const createBooking = async (req, res, next) => {
           guest_email: guest_email || null,
           guest_phone: guest_phone || null,
           guest_company: guest_company || null,
-          cargo_name: cargo_name || 'General Cargo',
-          cargo_category: cargo_category || 'GENERAL',
+          cargo_name: safeCargoName,
+          cargo_category: safeCargoCategory,
           description: description || null,
           weight: validWeight,
-          volume: volume ? parseFloat(volume) : null,
-          quantity: quantity ? parseInt(quantity) : null,
-          pickup_address,
-          pickup_coords_lat: lat1,
-          pickup_coords_lng: lon1,
-          pickup_date: pickup_date ? new Date(pickup_date) : new Date(),
-          pickup_contact: pickup_contact || null,
+          volume: validVolume,
+          quantity: validQty,
+          pickup_address: safePickupAddress,
+          pickup_coords_lat: Number.isFinite(lat1) ? lat1 : null,
+          pickup_coords_lng: Number.isFinite(lon1) ? lon1 : null,
+          pickup_date: safeDate(pickup_date, new Date()),
+          pickup_contact: safeStr(pickup_contact, 190),
           pickup_instructions: pickup_instructions || null,
-          delivery_address,
-          delivery_coords_lat: lat2,
-          delivery_coords_lng: lon2,
-          delivery_date: delivery_date ? new Date(delivery_date) : new Date(Date.now() + 86400000),
-          delivery_contact: delivery_contact || null,
+          delivery_address: safeDeliveryAddress,
+          delivery_coords_lat: Number.isFinite(lat2) ? lat2 : null,
+          delivery_coords_lng: Number.isFinite(lon2) ? lon2 : null,
+          delivery_date: safeDate(delivery_date, new Date(Date.now() + 86400000)),
+          delivery_contact: safeStr(delivery_contact, 190),
           delivery_instructions: delivery_instructions || null,
-          requested_vehicle: requested_vehicle || null,
+          requested_vehicle: safeRequestedVehicle,
           estimated_distance: validDistanceKm,
-          estimated_duration: durationMins,
+          estimated_duration: validDurationMins,
           route_polyline: routePolylineStr,
           status: 'QUOTE_PREPARED',
         }

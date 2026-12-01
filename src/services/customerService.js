@@ -20,7 +20,17 @@ const getCustomerDashboard = async (userId) => {
   const activeBookingsCount = await prisma.booking.count({
     where: {
       customer_id: customer.id,
-      status: { in: ['DRIVER_ASSIGNED', 'PICKUP_SCHEDULED', 'PICKUP_ARRIVED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED', 'TRANSPORTER_SEARCHING', 'OFFER_SENT', 'AVAILABILITY_CONFIRMED', 'PAYMENT_PENDING'] }
+      status: {
+        in: [
+          'CUSTOMER_ACCEPTED', 'BOOKING_CONFIRMED', 'ETA_CALCULATION',
+          'TRANSPORTER_SEARCHING', 'TRANSPORTER_AVAILABLE', 'OFFER_SENT',
+          'AVAILABILITY_CONFIRMED', 'MANUAL_ACTION_REQUIRED', 'PAYMENT_PENDING',
+          'PAYMENT_RECEIVED', 'FLEET_ASSIGNED', 'DRIVER_ASSIGNED',
+          'DRIVER_EN_ROUTE', 'ARRIVED_PICKUP', 'PICKUP_SCHEDULED',
+          'PICKUP_ARRIVED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED',
+          'POD_UPLOADED', 'POD_VERIFIED'
+        ]
+      }
     }
   });
 
