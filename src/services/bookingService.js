@@ -99,7 +99,16 @@ const createBooking = async (req, res, next) => {
       internalCapacityTons = 15.0;
     }
 
-    validWeight = weight ? parseFloat(weight) : internalCapacityTons;
+    const validWeight = weight ? parseFloat(weight) : internalCapacityTons;
+
+    const ratesConfig = {
+      perKmRate: perKm,
+      weightRate: dynamicConfig.RATE_WEIGHT_PER_TON ?? 1.5,
+      fuelPct: dynamicConfig.RATE_FUEL_SURCHARGE_PCT ?? 10,
+      tollRate: dynamicConfig.RATE_TOLL_PER_100KM ?? 50,
+      platformFeePct: dynamicConfig.PLATFORM_FEE_PCT ?? 10,
+      vatPct: dynamicConfig.RATE_VAT_PCT ?? 15
+    };
 
     // Check if this is a Plant Hire booking
     const isPlantHire = cargo_category === 'Plant Hire';
